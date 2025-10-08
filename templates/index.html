@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دستیار هوشمند بانک مسکن</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .chat-container {
+            width: 95%;
+            max-width: 1200px;
+            height: 90vh;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            display: flex;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .sidebar {
+            width: 300px;
+            background: linear-gradient(180deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .sidebar-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .bank-logo {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            font-size: 30px;
+            color: #1e3c72;
+        }
+
+        .bank-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .bank-subtitle {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .quick-actions {
+            margin-bottom: 30px;
+        }
+
+        .quick-actions h3 {
+            font-size: 14px;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .quick-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: right;
+            font-size: 13px;
+        }
+
+        .quick-btn:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateX(-5px);
+        }
+
+        .stats-section {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 12px;
+        }
+
+        .main-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .chat-header {
+            background: linear-gradient(90deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 20px 30px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .chat-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .chat-status {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+            color: #28a745;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #28a745;
+            border-radius: 50%;
+            margin-left: 8px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px 30px;
+            overflow-y: auto;
+            background: #f8f9fa;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            display: flex;
+            align-items: flex-start;
+        }
+
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            position: relative;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+
+        .message.user .message-content {
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.bot .message-content {
+            background: white;
+            color: #333;
+            border: 1px solid #e9ecef;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .message-time {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .typing-dots {
+            display: flex;
+            align-items: center;
+            background: white;
+            padding: 15px 20px;
+            border-radius: 20px;
+            border-bottom-left-radius: 5px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #007bff;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-10px); }
+        }
+
+        .chat-input-container {
+            padding: 20px 30px;
+            background: white;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .chat-input-wrapper {
+            display: flex;
+            align-items: center;
+            background: #f8f9fa;
+            border-radius: 25px;
+            padding: 5px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .chat-input-wrapper:focus-within {
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0,123,255,0.1);
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 16px;
+            color: #333;
+        }
+
+        .chat-input::placeholder {
+            color: #6c757d;
+        }
+
+        .send-button {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            margin-left: 10px;
+        }
+
+        .send-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,123,255,0.3);
+        }
+
+        .send-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .welcome-message {
+            text-align: center;
+            padding: 40px 20px;
+            color: #6c757d;
+        }
+
+        .welcome-icon {
+            font-size: 48px;
+            color: #007bff;
+            margin-bottom: 20px;
+        }
+
+        .welcome-text {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #1e3c72;
+        }
+
+        .welcome-subtext {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .clear-chat-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s;
+        }
+
+        .clear-chat-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        /* Dark Mode Styles */
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a2e 100%);
+        }
+
+        body.dark-mode .chat-container {
+            background: #1a1a2e;
+            color: #e9ecef;
+        }
+
+        body.dark-mode .sidebar {
+            background: linear-gradient(180deg, #16213e 0%, #0f3460 100%);
+        }
+
+        body.dark-mode .chat-header {
+            background: linear-gradient(90deg, #2a2a3e 0%, #3a3a5e 100%);
+            color: #e9ecef;
+        }
+
+        body.dark-mode .chat-messages {
+            background: #2a2a3e;
+        }
+
+        body.dark-mode .message.bot .message-content {
+            background: #3a3a5e;
+            color: #e9ecef;
+        }
+
+        body.dark-mode .chat-input-container {
+            background: #1a1a2e;
+        }
+
+        body.dark-mode .chat-input-wrapper {
+            background: #2a2a3e;
+        }
+
+        body.dark-mode .chat-input {
+            color: #e9ecef;
+        }
+
+        body.dark-mode .quick-btn {
+            background: rgba(255,255,255,0.05);
+            color: #e9ecef;
+        }
+
+        body.dark-mode .quick-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        body.dark-mode .stats-section h3 {
+            color: #e9ecef;
+        }
+
+        body.dark-mode .clear-chat-btn {
+            background: rgba(255,255,255,0.05);
+            color: #e9ecef;
+        }
+
+        body.dark-mode .clear-chat-btn:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .theme-toggle {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.1);
+            border: none;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .voice-btn {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            margin-left: 10px;
+        }
+
+        .voice-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(40,167,69,0.3);
+        }
+
+        .voice-btn.recording {
+            background: linear-gradient(135deg, #dc3545 0%, #fd7e14 100%);
+            animation: pulse 1s infinite;
+        }
+
+        @media (max-width: 768px) {
+            .chat-container {
+                width: 100%;
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .chat-header {
+                padding: 15px 20px;
+            }
+
+            .chat-messages {
+                padding: 15px 20px;
+            }
+
+            .chat-input-container {
+                padding: 15px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <button class="theme-toggle" onclick="toggleTheme()">
+                    <i class="fas fa-moon"></i> حالت تاریک
+                </button>
+                <div class="bank-logo">
+                    <i class="fas fa-home"></i>
+                </div>
+                <div class="bank-title">بانک مسکن</div>
+                <div class="bank-subtitle">دستیار هوشمند</div>
+            </div>
+
+            <div class="quick-actions">
+                <h3><i class="fas fa-bolt"></i> دسترسی سریع</h3>
+                <button class="quick-btn" onclick="sendQuickMessage('وام مسکن')">
+                    <i class="fas fa-home"></i> وام مسکن
+                </button>
+                <button class="quick-btn" onclick="sendQuickMessage('شرایط وام')">
+                    <i class="fas fa-file-alt"></i> شرایط وام
+                </button>
+                <button class="quick-btn" onclick="sendQuickMessage('نرخ سود')">
+                    <i class="fas fa-percentage"></i> نرخ سود
+                </button>
+                <button class="quick-btn" onclick="sendQuickMessage('مدارک مورد نیاز')">
+                    <i class="fas fa-folder"></i> مدارک مورد نیاز
+                </button>
+                <button class="quick-btn" onclick="sendQuickMessage('شعب بانک')">
+                    <i class="fas fa-map-marker-alt"></i> شعب بانک
+                </button>
+                <button class="quick-btn" onclick="sendQuickMessage('حساب سپرده')">
+                    <i class="fas fa-piggy-bank"></i> حساب سپرده
+                </button>
+                <button class="quick-btn" onclick="sendQuickMessage('کارت اعتباری')">
+                    <i class="fas fa-credit-card"></i> کارت اعتباری
+                </button>
+                <button class="quick-btn" onclick="sendQuickMessage('وام مسکن مهر')">
+                    <i class="fas fa-building"></i> مسکن مهر
+                </button>
+                <button class="quick-btn" onclick="sendQuickMessage('تماس با بانک')">
+                    <i class="fas fa-phone"></i> تماس با بانک
+                </button>
+            </div>
+
+            <div class="stats-section">
+                <h3><i class="fas fa-chart-bar"></i> آمار</h3>
+                <div class="stat-item">
+                    <span>مکالمات امروز:</span>
+                    <span id="today-stats">-</span>
+                </div>
+                <div class="stat-item">
+                    <span>کل مکالمات:</span>
+                    <span id="total-stats">-</span>
+                </div>
+                <div class="stat-item">
+                    <span>کاربران منحصر:</span>
+                    <span id="users-stats">-</span>
+                </div>
+            </div>
+
+            <button class="clear-chat-btn" onclick="clearChat()">
+                <i class="fas fa-trash"></i> پاک کردن چت
+            </button>
+        </div>
+
+        <div class="main-chat">
+            <div class="chat-header">
+                <div class="chat-title">
+                    <i class="fas fa-comments"></i> گفتگو با دستیار هوشمند
+                </div>
+                <div class="chat-status">
+                    <span>آنلاین</span>
+                    <div class="status-dot"></div>
+                </div>
+            </div>
+
+            <div class="chat-messages" id="chat-messages">
+                <div class="welcome-message">
+                    <div class="welcome-icon">
+                        <i class="fas fa-home"></i>
+                    </div>
+                    <div class="welcome-text">سلام! به بانک مسکن خوش آمدید</div>
+                    <div class="welcome-subtext">من دستیار هوشمند شما هستم و آماده پاسخگویی به سوالات شما در مورد وام مسکن و خدمات بانکی هستم.</div>
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typing-indicator">
+                <div class="typing-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+
+            <div class="chat-input-container">
+                <div class="chat-input-wrapper">
+                    <input type="text" id="message-input" class="chat-input" placeholder="سوال خود را بپرسید...">
+                    <button id="voice-button" class="voice-btn" onclick="startVoiceInput()">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                    <button id="send-button" class="send-button" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chat-messages');
+        const messageInput = document.getElementById('message-input');
+        const sendButton = document.getElementById('send-button');
+        const typingIndicator = document.getElementById('typing-indicator');
+        
+        // تولید session ID منحصر
+        const sessionId = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        
+        // بارگذاری آمار
+        loadStats();
+
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+            
+            const messageContent = document.createElement('div');
+            messageContent.className = 'message-content';
+            messageContent.textContent = content;
+            
+            const messageTime = document.createElement('div');
+            messageTime.className = 'message-time';
+            messageTime.textContent = new Date().toLocaleTimeString('fa-IR');
+            
+            messageContent.appendChild(messageTime);
+            messageDiv.appendChild(messageContent);
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTyping() {
+            typingIndicator.style.display = 'flex';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTyping() {
+            typingIndicator.style.display = 'none';
+        }
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            // حذف پیام خوش‌آمدگویی
+            const welcomeMessage = chatMessages.querySelector('.welcome-message');
+            if (welcomeMessage) {
+                welcomeMessage.remove();
+            }
+
+            addMessage(message, true);
+            messageInput.value = '';
+            sendButton.disabled = true;
+
+            showTyping();
+
+            try {
+                const response = await fetch('/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ 
+                        message: message,
+                        session_id: sessionId
+                    }),
+                });
+
+                const data = await response.json();
+                hideTyping();
+
+                if (response.ok) {
+                    addMessage(data.response);
+                } else {
+                    addMessage('متاسفانه خطایی رخ داد. لطفا دوباره تلاش کنید.');
+                }
+            } catch (error) {
+                hideTyping();
+                addMessage('خطا در اتصال به سرور.');
+            } finally {
+                sendButton.disabled = false;
+                loadStats(); // به‌روزرسانی آمار
+            }
+        }
+
+        function sendQuickMessage(message) {
+            messageInput.value = message;
+            sendMessage();
+        }
+
+        function clearChat() {
+            if (confirm('آیا مطمئن هستید که می‌خواهید تمام مکالمات را پاک کنید؟')) {
+                chatMessages.innerHTML = `
+                    <div class="welcome-message">
+                        <div class="welcome-icon">
+                            <i class="fas fa-home"></i>
+                        </div>
+                        <div class="welcome-text">سلام! به بانک مسکن خوش آمدید</div>
+                        <div class="welcome-subtext">من دستیار هوشمند شما هستم و آماده پاسخگویی به سوالات شما در مورد وام مسکن و خدمات بانکی هستم.</div>
+                    </div>
+                `;
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const response = await fetch('/stats');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('today-stats').textContent = data.today_conversations;
+                    document.getElementById('total-stats').textContent = data.total_conversations;
+                    document.getElementById('users-stats').textContent = data.unique_sessions;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        // رویدادهای کیبورد
+        messageInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // فوکوس خودکار روی input
+        messageInput.focus();
+
+        // به‌روزرسانی آمار هر 30 ثانیه
+        setInterval(loadStats, 30000);
+
+        // حالت تاریک
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+            const themeBtn = document.querySelector('.theme-toggle');
+            const icon = themeBtn.querySelector('i');
+            if (document.body.classList.contains('dark-mode')) {
+                icon.className = 'fas fa-sun';
+                themeBtn.innerHTML = '<i class="fas fa-sun"></i> حالت روشن';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                icon.className = 'fas fa-moon';
+                themeBtn.innerHTML = '<i class="fas fa-moon"></i> حالت تاریک';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // بارگذاری حالت تم از localStorage
+        if (localStorage.getItem('theme') === 'dark') {
+            document.body.classList.add('dark-mode');
+            const themeBtn = document.querySelector('.theme-toggle');
+            themeBtn.innerHTML = '<i class="fas fa-sun"></i> حالت روشن';
+        }
+
+        // ورودی صوتی
+        let recognition = null;
+        let isRecording = false;
+
+        function startVoiceInput() {
+            if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+                alert('مرورگر شما از ورودی صوتی پشتیبانی نمی‌کند.');
+                return;
+            }
+
+            if (isRecording) {
+                stopVoiceInput();
+                return;
+            }
+
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.lang = 'fa-IR'; // زبان فارسی
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = function() {
+                isRecording = true;
+                document.getElementById('voice-button').classList.add('recording');
+                document.getElementById('voice-button').innerHTML = '<i class="fas fa-stop"></i>';
+            };
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                document.getElementById('message-input').value = transcript;
+                stopVoiceInput();
+                sendMessage(); // ارسال خودکار پیام
+            };
+
+            recognition.onerror = function(event) {
+                console.error('خطا در تشخیص صوت:', event.error);
+                stopVoiceInput();
+            };
+
+            recognition.onend = function() {
+                stopVoiceInput();
+            };
+
+            recognition.start();
+        }
+
+        function stopVoiceInput() {
+            if (recognition) {
+                recognition.stop();
+            }
+            isRecording = false;
+            document.getElementById('voice-button').classList.remove('recording');
+            document.getElementById('voice-button').innerHTML = '<i class="fas fa-microphone"></i>';
+        }
+    </script>
+</body>
+</html>
